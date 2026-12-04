@@ -1,6 +1,6 @@
 # 01 · Gravitational Wave Detection using Deep Learning
 
-**Project page:** https://pponetwothree.github.io/LIGO_01/
+**Project page:** [docs/index.html](docs/index.html), published at https://pponetwothree.github.io/LIGO_01/ once GitHub Pages is enabled (Settings → Pages → branch `main`, folder `/docs`).
 
 Train neural networks to find binary black hole (BBH) mergers buried in
 LIGO-like detector noise, and compare them with the classical matched filter.
