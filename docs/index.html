@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gravitational Wave Detection</title>
+<meta name="description" content="Deep learning finds simulated black hole mergers in LIGO-like detector noise, compared against matched filtering.">
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #ffffff; --text: #1d1f24; --muted: #5d6470;
+    --border: #e3e0d8; --accent: #2a6fdb; --accent2: #e07a1f; --code-bg: #f2f0ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121418; --surface: #1a1d23; --text: #e8e9ec; --muted: #9aa1ad;
+      --border: #2c3039; --accent: #6ea1f0; --accent2: #f0a35c; --code-bg: #22262e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 0 16px 64px; }
+  header { padding: 56px 0 24px; }
+  .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: 13px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 8px 0 16px; }
+  h2 { font-size: 24px; margin: 48px 0 12px; }
+  p.lead { font-size: 19px; color: var(--muted); max-width: 680px; }
+  a { color: var(--accent); }
+  figure { margin: 20px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  figure img { width: 100%; height: auto; display: block; border-radius: 4px; background: #fff; }
+  figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; counter-increment: s; }
+  .steps li::before { content: counter(s); display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .steps b { display: block; }
+  .steps span { color: var(--muted); font-size: 15px; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 15px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { color: var(--muted); font-weight: 600; }
+  td.bad { color: #c0392b; } td.good { color: var(--accent); font-weight: 600; }
+  .callout { border-left: 4px solid var(--accent2); background: var(--surface); padding: 12px 16px; border-radius: 0 8px 8px 0; }
+  pre { background: var(--code-bg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); margin-top: 56px; padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Physics ML · Project 01</div>
+    <h1>Finding black hole mergers in detector noise with deep learning</h1>
+    <p class="lead">When two black holes merge, they shake spacetime by less than a thousandth of a proton's width at Earth.
+      This project trains neural networks to spot that signal, a rising "chirp", buried in simulated LIGO noise,
+      and compares them with matched filtering, the classical method LIGO uses.</p>
+    <p><a href="https://github.com/PPonetwothree/LIGO_01">View the code on GitHub →</a></p>
+  </header>
+
+  <figure>
+    <img src="img/examples.png" alt="Three columns: noise only, a black hole merger chirp, and a glitch, each shown as whitened strain and as a spectrogram">
+    <figcaption>What the networks see: 2 seconds of cleaned-up detector data. The merger (middle) shows as a short rising track in the spectrogram.
+      A "glitch" (right) is a burst from the instrument itself that a good detector must not mistake for a merger.</figcaption>
+  </figure>
+
+  <h2>What it does</h2>
+  <ol class="steps">
+    <li><b>Simulate noise</b><span>Gaussian noise with the Advanced LIGO sensitivity curve, plus random instrument glitches.</span></li>
+    <li><b>Inject mergers</b><span>Black hole pairs of 10–50 solar masses, scaled to a chosen signal-to-noise ratio (SNR).</span></li>
+    <li><b>Whiten</b><span>Flatten the noise spectrum and keep 20–500 Hz, where these signals live, as LIGO does.</span></li>
+    <li><b>Train two CNNs</b><span>A 1D network on the raw signal and a 2D network on its spectrogram.</span></li>
+    <li><b>Compare</b><span>Measure how many mergers each method finds at a fixed 1% false-alarm rate.</span></li>
+  </ol>
+
+  <h2>Results</h2>
+  <p>Share of mergers found at each SNR, with false alarms held at 1% per 2-second window.
+    LIGO's usual detection threshold is around SNR 8.</p>
+
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Noise with glitches</th><th>SNR 4</th><th>6</th><th>8</th><th>10</th><th>12</th><th>15</th><th>20</th></tr></thead>
+    <tbody>
+      <tr><td>1D CNN</td><td>9%</td><td>61%</td><td class="good">94%</td><td>99%</td><td>100%</td><td>100%</td><td>100%</td></tr>
+      <tr><td>Spectrogram CNN</td><td>7%</td><td>57%</td><td class="good">95%</td><td>99%</td><td>100%</td><td>100%</td><td>100%</td></tr>
+      <tr><td>Matched filter</td><td>1%</td><td>1%</td><td class="bad">1%</td><td class="bad">1%</td><td class="bad">1%</td><td>3%</td><td>90%</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <figure>
+    <img src="img/efficiency_vs_snr.png" alt="Detection efficiency versus SNR for three methods, with and without glitches in the background">
+    <figcaption>Left: in clean Gaussian noise, the matched filter is best, as theory predicts. Right: once glitches are present, it collapses while the CNNs barely change.</figcaption>
+  </figure>
+
+  <p class="callout"><b>The main finding.</b> Matched filtering is the optimal detector for known signals in pure Gaussian noise, and it wins there
+    (99% at SNR 8 vs 95% for the CNNs). But real detectors have glitches. A loud glitch matches some template, so the filter's threshold
+    has to rise above them, and it then misses almost every merger. The CNNs learned what a chirp <i>looks like</i> and ignore the glitches.
+    Real LIGO pipelines fix this with an extra consistency test (a χ² veto).</p>
+
+  <figure>
+    <img src="img/roc.png" alt="ROC curves for the three detectors" style="max-width:520px;margin:0 auto">
+    <figcaption>ROC curves over all SNRs. AUC: 1D CNN 0.946, spectrogram CNN 0.940, matched filter 0.837.</figcaption>
+  </figure>
+
+  <h2>Searching a long recording</h2>
+  <p>A detector is only useful if it can scan a continuous data stream. Here the 1D CNN slides across 64 seconds of noise
+    containing one merger similar to GW150914, the first event LIGO detected, at SNR 10.</p>
+  <figure>
+    <img src="img/scan_synthetic_cnn1d.png" alt="Whitened strain, zoomed spectrogram, and network score over a 64 second stream, peaking at the true event time">
+    <figcaption>The score jumps to 1.0 exactly at the merger (red line) and stays near 0.02 elsewhere.
+      The smaller bumps show why real searches must scan lots of noise to judge how significant a trigger is.</figcaption>
+  </figure>
+
+  <h2>Run it yourself</h2>
+  <p>Runs on a laptop CPU in about 15–20 minutes. No dataset download: training data is simulated on the fly. Trained models are included.</p>
+<pre><code>git clone https://github.com/PPonetwothree/LIGO_01.git
+cd LIGO_01
+pip install -r requirements.txt
+
+python -m gwdl.train --model cnn1d       # optional: retrain (~8 min)
+python -m gwdl.evaluate --runs runs/cnn1d runs/spec2d --matched-filter
+python -m gwdl.scan --run runs/cnn1d --synthetic --snr 10
+
+# real LIGO data around GW150914 (needs: pip install gwpy gwosc)
+python -m gwdl.scan --run runs/cnn1d --event GW150914 --detector H1</code></pre>
+
+  <p>The waveform is a simplified physics model (Newtonian inspiral, merger and ringdown), good for learning but not precision science.
+    See the <a href="https://github.com/PPonetwothree/LIGO_01#readme">README</a> for the physics in detail and ideas to extend it.</p>
+
+  <footer>
+    Built with NumPy, SciPy and PyTorch. Inspired by George &amp; Huerta (2018) and Gabbard et al. (2018).
+  </footer>
+</main>
+</body>
+</html>
